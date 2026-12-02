@@ -1,0 +1,17 @@
+{
+  "name": "HUD on the boss bar carrier with a frame-strip animation",
+  "ref": "#/$defs/hudFile",
+  "valid": true,
+  "document": {
+    "schema": 1,
+    "type": "hud",
+    "id": "status",
+    "carrier": "BOSSBAR",
+    "priority": 120,
+    "refresh-ticks": 10,
+    "elements": [
+      { "id": "spinner", "type": "image", "image": "spinner", "anchor": "TOP_CENTER", "x": 0, "y": 2, "animation": { "ticks-per-frame": 2 } },
+      { "id": "hp", "type": "text", "anchor": "TOP_CENTER", "y": 4, "text": "{var:health}" }
+    ]
+  }
+}

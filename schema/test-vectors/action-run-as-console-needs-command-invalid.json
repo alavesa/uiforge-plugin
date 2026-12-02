@@ -1,0 +1,6 @@
+{
+  "name": "run-as-console without a command is rejected",
+  "ref": "#/$defs/action",
+  "valid": false,
+  "document": { "type": "run-as-console" }
+}

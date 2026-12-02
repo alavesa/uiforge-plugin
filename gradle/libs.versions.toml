@@ -1,0 +1,22 @@
+# Single place for every third-party version. All of these are verified against the Paper 26.3 server
+# runtime (see docs/VERSION_NOTES.md): gson, snakeyaml and netty are PROVIDED by the server at runtime and are
+# therefore compileOnly; nothing is shaded into the plugin jar.
+[versions]
+paper-api = "26.3.build.258-stable"
+gson = "2.14.0"
+snakeyaml = "2.2"
+netty = "4.2.16.Final"
+junit = "5.11.4"
+jspecify = "1.0.0"
+
+[libraries]
+paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper-api" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
+netty-transport = { module = "io.netty:netty-transport", version.ref = "netty" }
+netty-codec-http = { module = "io.netty:netty-codec-http", version.ref = "netty" }
+netty-handler = { module = "io.netty:netty-handler", version.ref = "netty" }
+jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }

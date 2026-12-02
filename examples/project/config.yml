@@ -1,0 +1,57 @@
+# UIForge server configuration (schema 1). Every key is optional except `schema`, `pack` and `web-server`;
+# omitted keys take the defaults documented in schema/uiforge.schema.json.
+schema: 1
+locale: en        # lang/<locale>.yml is used for <lang:key> strings
+debug: false
+
+pack:
+  # Where players download the generated pack. Empty = derive from web-server.public-url, else bind+port.
+  # Behind a reverse proxy set this to the public https URL of the /pack route.
+  public-url: ""
+  required: false                          # true = players who decline are kicked (vanilla semantics)
+  prompt: "<lang:pack.prompt>"
+  rebuild-debounce-ticks: 20               # edits within 1 s collapse into one rebuild
+  max-size-mb: 100
+  max-providers: 4000                      # hard cap of font provider entries (image x scale x ascent x frame)
+  max-glyph-height: 255                    # taller renderings are sliced into tiles (26.3 font atlas is 256 px)
+  scale-steps: [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4]   # element scales are quantised to these
+  merge-fonts: true                        # expose the pack-merge API to other plugins
+
+web-server:
+  enabled: true
+  bind: 127.0.0.1                          # loopback only by default
+  port: 8085
+  public-url: ""                           # e.g. https://ui.example.org when behind nginx (see docs/WEB_SERVER.md)
+  allow-remote-bind: false                 # must be true to bind anything but loopback; logs a loud warning
+  token-ttl-seconds: 300                   # /uiforge web links expire after 5 minutes and work once
+  session-ttl-minutes: 120
+  max-upload-kb: 2048                      # PNG uploads
+  max-request-kb: 1024
+  rate-limit:
+    requests-per-minute: 300
+    uploads-per-minute: 20
+  audit-log: true                          # plugins/UIForge/logs/web-audit.log
+
+hud:
+  bossbar-slots: 4                         # how many boss bars UIForge may own per player
+  action-bar: true
+  title: true
+  conflict:
+    strategy: SHARE                        # OVERRIDE | YIELD | SHARE  (docs/YAML_MODEL.md, HUD carriers)
+    yield-ticks: 60
+
+editor:
+  autosave-seconds: 30
+  backups: 10                              # screens/.backups/<id>.<n>.yml rotation
+  grid: 8
+  snap: true
+  lock-timeout-minutes: 30                 # stale edit locks (in-game vs web) expire after this
+
+actions:
+  allow-run-as-console: false              # run-as-console actions are refused unless true AND clicker has uiforge.admin
+  command-cooldown-ticks: 4                # per player, per button
+
+calibration:
+  prompt-on-first-edge-anchor: true        # offer /uiforge calibrate when a LEFT/RIGHT/corner anchor is first shown
+  default-gui-width: 427                   # assumed until calibrated: 1280x720 window at GUI scale 3
+  default-gui-height: 240

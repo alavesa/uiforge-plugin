@@ -1,0 +1,67 @@
+# Paper plugin descriptor (paper-plugin.yml, not plugin.yml). Placeholders are filled by Gradle from
+# gradle.properties so the name and version live in one place.
+name: ${name}
+version: '${version}'
+main: ${group}.plugin.UIForgePlugin
+api-version: '26.3'
+description: YAML-defined GUIs and HUDs rendered through a generated resource pack, with a head-movement cursor, a Dialog editor and a built-in web editor.
+authors: [UIForge contributors]
+website: https://github.com/alavesa
+
+# Folia: not supported in 1.x (see docs/adr/0009-scheduler-and-folia.md).
+folia-supported: false
+
+# No hard dependencies. Nothing is loaded through PluginLoader either: every library we use ships with Paper 26.3.
+dependencies:
+  server: {}
+
+permissions:
+  ${name}.admin:
+    description: Everything, including reload, lab, web binding changes and run-as-console actions
+    default: op
+    children:
+      ${name}.use: true
+      ${name}.edit: true
+      ${name}.web: true
+      ${name}.web.images: true
+      ${name}.lab: true
+      ${name}.calibrate: true
+      ${name}.reload: true
+      ${name}.failsafe: true
+  ${name}.use:
+    description: Open screens and see HUDs
+    default: true
+  ${name}.calibrate:
+    description: Run the per-player screen calibration
+    default: true
+  ${name}.edit:
+    description: Enter the in-game Dialog editor
+    default: op
+    children:
+      ${name}.edit.create: true
+      ${name}.edit.delete: true
+      ${name}.edit.actions: true
+  ${name}.edit.create:
+    description: Add, duplicate and create elements and documents
+    default: op
+  ${name}.edit.delete:
+    description: Delete elements
+    default: op
+  ${name}.edit.actions:
+    description: Edit button actions (commands) in the editor
+    default: op
+  ${name}.web:
+    description: Generate a web editor login link
+    default: op
+  ${name}.web.images:
+    description: Upload and delete images through the web editor
+    default: op
+  ${name}.lab:
+    description: Run the Cursor Lab benchmarks
+    default: op
+  ${name}.reload:
+    description: Reload configuration and rebuild the pack
+    default: op
+  ${name}.failsafe:
+    description: Force-exit any player's cursor session
+    default: op

@@ -1,0 +1,11 @@
+{
+  "name": "glyph lock with one glyph and two spaces",
+  "ref": "#/$defs/glyphsLockFile",
+  "valid": true,
+  "document": {
+    "schema": 1,
+    "next-codepoint": 57347,
+    "glyphs": { "panel_bg@1@90#0": 57344 },
+    "spaces": { "1": 57345, "-1": 57346 }
+  }
+}

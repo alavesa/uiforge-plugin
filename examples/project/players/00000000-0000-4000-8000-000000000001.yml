@@ -1,0 +1,10 @@
+# Per-player data (file name = player UUID). Written by the plugin; shown here as a sample.
+schema: 1
+calibration:
+  gui-width: 427           # estimated GUI-scaled width (1280 px window at GUI scale 3)
+  gui-height: 240
+  gui-scale: 3
+  confidence: 0.85         # agreement between the two edge measurements
+  measured-at: "2026-12-01T12:00:00Z"
+cursor:
+  sensitivity: 3.5         # personal override of cursor.yml

@@ -1,0 +1,27 @@
+{
+  "name": "uiforge-web-editor",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Visual editor for UIForge screens and HUDs. Built with Vite and vanilla TypeScript; no CDN, works offline.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/compile-schema.mjs && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tests/tsconfig.json && vite build",
+    "preview": "vite preview",
+    "test": "node --import tsx --test \"tests/**/*.test.ts\"",
+    "e2e": "playwright test",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tests/tsconfig.json",
+    "compile-schema": "node scripts/compile-schema.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1",
+    "@types/node": "22.10.5",
+    "tsx": "4.19.2",
+    "typescript": "5.7.3",
+    "vite": "6.0.7"
+  },
+  "dependencies": {
+    "ajv": "8.17.1",
+    "yaml": "^2.7.0"
+  }
+}

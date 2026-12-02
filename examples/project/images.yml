@@ -1,0 +1,25 @@
+# Image registry. Keys are identifiers used by elements (`image: panel_bg`). Files live under images/ and are
+# validated (PNG magic bytes, dimensions, size cap) at build time. Add an entry, run /uiforge reload, done:
+# the glyph for it is allocated deterministically and recorded in glyphs.lock.yml.
+schema: 1
+images:
+  panel_bg:
+    file: images/panel_bg.png              # 160x90, opaque panel
+    description: Menu background panel
+  logo:
+    file: images/logo.png                  # 64x24
+  btn_normal:
+    file: images/btn_normal.png            # 96x20
+  btn_hover:
+    file: images/btn_hover.png
+  btn_pressed:
+    file: images/btn_pressed.png
+  cursor:
+    file: images/cursor.png                # 8x8, hotspot top-left
+  spinner:
+    file: images/spinner.png               # 16x128 = 8 frames of 16x16 stacked vertically
+    frames:
+      count: 8
+      direction: vertical
+  dot:
+    file: images/dot.png                   # 1x1 white; scaled and tinted for flat fills and rulers

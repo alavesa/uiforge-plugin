@@ -1,0 +1,13 @@
+{
+  "name": "minimal valid screen",
+  "ref": "#/$defs/screenFile",
+  "valid": true,
+  "document": {
+    "schema": 1,
+    "type": "screen",
+    "id": "hello",
+    "elements": [
+      { "id": "t", "type": "text", "text": "Hello" }
+    ]
+  }
+}

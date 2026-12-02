@@ -1,0 +1,122 @@
+# A GUI screen. Coordinates are virtual canvas pixels (default 320x180), relative to each element's anchor.
+# CENTER / TOP_CENTER / BOTTOM_CENTER anchors are exact on every client. Corner and side anchors are
+# placed from the player's calibration (or the defaults in config.yml) until the shader module is enabled.
+schema: 1
+type: screen
+id: main_menu
+title: "<lang:menu.title>"           # shown in the editor and in the SLOT_GRID fallback container title
+canvas: { width: 320, height: 180 }
+
+background:
+  image: panel_bg                    # 160x90 panel drawn at CENTER, under every element
+  opaque: true                       # also hides the world (and recenter jitter) behind the panel
+
+cursor:
+  start: CENTER                      # CENTER | LAST
+
+close-key: SWAP_HAND                 # F closes
+open-sound:  { sound: minecraft:block.note_block.pling, pitch: 1.4 }
+close-sound: { sound: minecraft:ui.button.click }
+permission: uiforge.use
+
+elements:
+  - id: logo
+    type: image
+    image: logo
+    anchor: CENTER
+    x: 0
+    y: -32                           # 32 px above centre
+    z: 10
+
+  - id: title
+    type: text
+    anchor: CENTER
+    y: -14
+    text: "<lang:menu.subtitle>"
+    color: "#C8D0E0"
+    shadow: false                    # shadow off: shadow_color 0x00000000 (see docs/VERSION_NOTES.md)
+    z: 11
+
+  - id: play
+    type: button
+    anchor: CENTER
+    x: 0
+    y: 2
+    width: 96
+    height: 20
+    image: btn_normal
+    label: { text: "<lang:menu.play>", color: "#101418" }
+    states:
+      hover:   { image: btn_hover, label-color: "#000000", sound: { sound: minecraft:ui.button.click, pitch: 1.6, volume: 0.3 } }
+      pressed: { image: btn_pressed, ticks: 4 }
+      disabled: { tint: "#777777" }
+    enabled-if: "!var('maintenance')"
+    actions:
+      click:
+        - { type: sound, sound: minecraft:ui.button.click }
+        - { type: command, command: "warp lobby" }        # run as the player
+        - { type: close }
+    z: 20
+
+  - id: shop
+    type: button
+    anchor: CENTER
+    y: 26
+    width: 96
+    height: 20
+    image: btn_normal
+    label: { text: "<lang:menu.shop>", color: "#101418" }
+    states:
+      hover:   { image: btn_hover }
+      pressed: { image: btn_pressed }
+    permission: shop.open            # without it the button renders disabled and ignores clicks
+    visible-if: "has_permission('shop.open') || var('shop_public') == 'true'"
+    actions:
+      click:
+        - { type: open-screen, screen: shop }                 # screens/shop.yml (not part of the example)
+    z: 20
+
+  - id: quit
+    type: button
+    anchor: CENTER
+    y: 50
+    width: 96
+    height: 20
+    image: btn_normal
+    label: { text: "<lang:menu.quit>", color: "#101418" }
+    states:
+      hover:   { image: btn_hover }
+      pressed: { image: btn_pressed }
+    actions:
+      click:
+        - { type: message, text: "<lang:menu.bye> {var:player_name}" }
+        - { type: close }
+    z: 20
+
+  - id: spinner
+    type: image
+    image: spinner                    # frame strip: 8 frames, 2 ticks each, loops
+    anchor: BOTTOM_RIGHT              # needs calibration for exact placement; see docs/YAML_MODEL.md
+    x: -12
+    y: -12
+    animation: { ticks-per-frame: 2, loop: true }
+    z: 30
+
+  - id: footer
+    type: group                       # a group moves its children together; children are positioned relative to it
+    anchor: BOTTOM_CENTER
+    y: -4
+    children:
+      - id: footer_dot
+        type: image
+        image: dot
+        width: 120                    # the 1x1 dot stretched into a 120x1 line
+        height: 1
+        tint: "#3A4250"
+      - id: footer_text
+        type: text
+        y: -10
+        text: "<lang:menu.footer>"
+        color: "#6B7380"
+        shadow: false
+    z: 5

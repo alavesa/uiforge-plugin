@@ -1,0 +1,1856 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uiforge.dev/schema/v1/uiforge.schema.json",
+  "title": "UIForge project files",
+  "description": "Single source of truth for every YAML file under plugins/UIForge/ and for the JSON the web editor exchanges with the server. The Java validator (core) implements exactly the keywords used here; the web editor uses Ajv (draft 2020-12). Keep this file inside that subset: type, enum, const, properties, required, additionalProperties, propertyNames, patternProperties, items, prefixItems, minItems, maxItems, uniqueItems, minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, minLength, maxLength, pattern, oneOf, anyOf, allOf, not, if/then/else, $ref (local), $defs, default, description, title.",
+  "x-uiforge-schema-version": 1,
+  "oneOf": [
+    {
+      "$ref": "#/$defs/configFile"
+    },
+    {
+      "$ref": "#/$defs/imagesFile"
+    },
+    {
+      "$ref": "#/$defs/cursorFile"
+    },
+    {
+      "$ref": "#/$defs/screenFile"
+    },
+    {
+      "$ref": "#/$defs/hudFile"
+    },
+    {
+      "$ref": "#/$defs/langFile"
+    },
+    {
+      "$ref": "#/$defs/glyphsLockFile"
+    },
+    {
+      "$ref": "#/$defs/playerFile"
+    }
+  ],
+  "$defs": {
+    "schemaVersion": {
+      "description": "Version of this schema the file was written for. Lower versions are migrated on load, higher versions are rejected.",
+      "type": "integer",
+      "const": 1
+    },
+    "identifier": {
+      "description": "Stable machine id: lower-case letters, digits and underscores, starting with a letter.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "resourceLocation": {
+      "description": "Namespaced id such as minecraft:ui.button.click or uiforge:ui.",
+      "type": "string",
+      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$"
+    },
+    "rgbColor": {
+      "description": "Opaque colour as #RRGGBB.",
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "argbColor": {
+      "description": "Colour with alpha as #AARRGGBB.",
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{8}$"
+    },
+    "unitInterval": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "canvasCoordinate": {
+      "description": "Position in virtual canvas pixels, relative to the element's anchor point. Positive x goes right, positive y goes down.",
+      "type": "integer",
+      "minimum": -4096,
+      "maximum": 4096
+    },
+    "canvasSize": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4096
+    },
+    "anchor": {
+      "description": "Where the element's own anchor point sits on the canvas. CENTER, TOP_CENTER and BOTTOM_CENTER are exact on every client because text is centre-aligned; LEFT/RIGHT/corner anchors use the player's calibrated screen size and are estimates until calibration has run.",
+      "type": "string",
+      "enum": [
+        "TOP_LEFT",
+        "TOP_CENTER",
+        "TOP_RIGHT",
+        "CENTER_LEFT",
+        "CENTER",
+        "CENTER_RIGHT",
+        "BOTTOM_LEFT",
+        "BOTTOM_CENTER",
+        "BOTTOM_RIGHT"
+      ]
+    },
+    "expression": {
+      "description": "Boolean expression in the UIForge mini language (docs/YAML_MODEL.md, section Expressions). No arbitrary code.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "text": {
+      "description": "Literal text, or <lang:key> for a string from lang/<locale>.yml. May contain {var:name} placeholders.",
+      "type": "string",
+      "maxLength": 1024
+    },
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "$ref": "#/$defs/canvasSize",
+          "default": 320
+        },
+        "height": {
+          "$ref": "#/$defs/canvasSize",
+          "default": 180
+        }
+      }
+    },
+    "imageRef": {
+      "description": "Key of an entry in images.yml.",
+      "$ref": "#/$defs/identifier"
+    },
+    "frames": {
+      "description": "Frame strip: the PNG holds `count` equally sized frames stacked in `direction`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 256
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "vertical",
+            "horizontal"
+          ],
+          "default": "vertical"
+        }
+      }
+    },
+    "imageEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "description": "Path relative to the plugin data folder; must end in .png and stay inside images/.",
+          "type": "string",
+          "pattern": "^images/[A-Za-z0-9_./-]+\\.png$"
+        },
+        "frames": {
+          "$ref": "#/$defs/frames"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 256
+        }
+      }
+    },
+    "animation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ticks-per-frame"
+      ],
+      "properties": {
+        "ticks-per-frame": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1200
+        },
+        "loop": {
+          "type": "boolean",
+          "default": true
+        },
+        "start-frame": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        }
+      }
+    },
+    "soundRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sound"
+      ],
+      "properties": {
+        "sound": {
+          "$ref": "#/$defs/resourceLocation"
+        },
+        "volume": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "default": 1
+        },
+        "pitch": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 2,
+          "default": 1
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "master",
+            "music",
+            "record",
+            "weather",
+            "block",
+            "hostile",
+            "neutral",
+            "player",
+            "ambient",
+            "voice",
+            "ui"
+          ],
+          "default": "ui"
+        }
+      }
+    },
+    "action": {
+      "description": "One thing that happens when a button is clicked. run-as-console is refused unless config actions.allow-run-as-console is true AND the player has <id>.admin.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Discriminator; the matching oneOf branch constrains the rest."
+        }
+      },
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "command"
+          ],
+          "properties": {
+            "type": {
+              "const": "command"
+            },
+            "command": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "description": "Run as the player, without the leading slash. {var:...} placeholders allowed."
+            }
+          }
+        },
+        {
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "command"
+          ],
+          "properties": {
+            "type": {
+              "const": "run-as-console"
+            },
+            "command": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        },
+        {
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "screen"
+          ],
+          "properties": {
+            "type": {
+              "const": "open-screen"
+            },
+            "screen": {
+              "$ref": "#/$defs/identifier"
+            }
+          }
+        },
+        {
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "close"
+            }
+          }
+        },
+        {
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "sound"
+          ],
+          "properties": {
+            "type": {
+              "const": "sound"
+            },
+            "sound": {
+              "$ref": "#/$defs/resourceLocation"
+            },
+            "volume": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10,
+              "default": 1
+            },
+            "pitch": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 2,
+              "default": 1
+            }
+          }
+        },
+        {
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "text"
+          ],
+          "properties": {
+            "type": {
+              "const": "message"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      ]
+    },
+    "actionList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/action"
+      },
+      "maxItems": 16
+    },
+    "actions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "click": {
+          "$ref": "#/$defs/actionList"
+        },
+        "right-click": {
+          "$ref": "#/$defs/actionList"
+        },
+        "hover": {
+          "$ref": "#/$defs/actionList",
+          "description": "Fires once when the cursor enters the element. Only sound and message are sensible here."
+        }
+      }
+    },
+    "elementCommon": {
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "image",
+            "text",
+            "button",
+            "slot",
+            "group"
+          ]
+        },
+        "anchor": {
+          "$ref": "#/$defs/anchor",
+          "default": "CENTER"
+        },
+        "x": {
+          "$ref": "#/$defs/canvasCoordinate",
+          "default": 0
+        },
+        "y": {
+          "$ref": "#/$defs/canvasCoordinate",
+          "default": 0
+        },
+        "z": {
+          "type": "integer",
+          "minimum": -1000,
+          "maximum": 1000,
+          "default": 0,
+          "description": "Draw order and hit-test priority; higher is on top."
+        },
+        "visible": {
+          "type": "boolean",
+          "default": true
+        },
+        "visible-if": {
+          "$ref": "#/$defs/expression"
+        },
+        "locked": {
+          "type": "boolean",
+          "default": false,
+          "description": "Editor-only: cannot be picked or moved."
+        }
+      }
+    },
+    "imageProps": {
+      "type": "object",
+      "required": [
+        "image"
+      ],
+      "properties": {
+        "image": {
+          "$ref": "#/$defs/imageRef"
+        },
+        "width": {
+          "$ref": "#/$defs/canvasSize",
+          "description": "Rendered width; defaults to the PNG width times scale. Height follows the PNG aspect ratio unless both are given."
+        },
+        "height": {
+          "$ref": "#/$defs/canvasSize"
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 16,
+          "default": 1,
+          "description": "Quantised to pack.scale-steps at build time."
+        },
+        "opacity": {
+          "$ref": "#/$defs/unitInterval",
+          "default": 1,
+          "description": "Baked into a texture variant; each distinct opacity costs one extra texture."
+        },
+        "tint": {
+          "$ref": "#/$defs/rgbColor",
+          "description": "Multiplied over the texture through the text colour field (white = unchanged)."
+        },
+        "animation": {
+          "$ref": "#/$defs/animation"
+        }
+      }
+    },
+    "imageElement": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/elementCommon"
+        },
+        {
+          "$ref": "#/$defs/imageProps"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "image"
+            }
+          },
+          "propertyNames": {
+            "enum": [
+              "id",
+              "type",
+              "anchor",
+              "x",
+              "y",
+              "z",
+              "visible",
+              "visible-if",
+              "locked",
+              "image",
+              "width",
+              "height",
+              "scale",
+              "opacity",
+              "tint",
+              "animation"
+            ]
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "textStyleProps": {
+      "description": "Text properties shared by text elements and button labels (composable: no key restrictions here).",
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/text"
+        },
+        "font": {
+          "$ref": "#/$defs/resourceLocation",
+          "default": "minecraft:default"
+        },
+        "color": {
+          "$ref": "#/$defs/rgbColor",
+          "default": "#FFFFFF"
+        },
+        "shadow": {
+          "type": "boolean",
+          "default": false,
+          "description": "false sets shadow_color to fully transparent."
+        },
+        "shadow-color": {
+          "$ref": "#/$defs/argbColor"
+        },
+        "bold": {
+          "type": "boolean",
+          "default": false
+        },
+        "italic": {
+          "type": "boolean",
+          "default": false
+        },
+        "align": {
+          "type": "string",
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ],
+          "default": "center",
+          "description": "Alignment of the text around its own anchor point."
+        },
+        "max-width": {
+          "$ref": "#/$defs/canvasSize",
+          "description": "Clip (never wrap) text wider than this many canvas px."
+        }
+      }
+    },
+    "textStyle": {
+      "description": "A standalone text style (button labels): only the text properties are allowed.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/textStyleProps"
+        }
+      ],
+      "propertyNames": {
+        "enum": [
+          "text",
+          "font",
+          "color",
+          "shadow",
+          "shadow-color",
+          "bold",
+          "italic",
+          "align",
+          "max-width"
+        ]
+      }
+    },
+    "textElement": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/elementCommon"
+        },
+        {
+          "$ref": "#/$defs/textStyleProps"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "text"
+            }
+          },
+          "propertyNames": {
+            "enum": [
+              "id",
+              "type",
+              "anchor",
+              "x",
+              "y",
+              "z",
+              "visible",
+              "visible-if",
+              "locked",
+              "text",
+              "font",
+              "color",
+              "shadow",
+              "shadow-color",
+              "bold",
+              "italic",
+              "align",
+              "max-width"
+            ]
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "buttonState": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "image": {
+          "$ref": "#/$defs/imageRef"
+        },
+        "tint": {
+          "$ref": "#/$defs/rgbColor"
+        },
+        "label-color": {
+          "$ref": "#/$defs/rgbColor"
+        },
+        "sound": {
+          "$ref": "#/$defs/soundRef"
+        },
+        "ticks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 4,
+          "description": "How long the pressed state stays visible after a click."
+        }
+      }
+    },
+    "buttonElement": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/elementCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "width",
+            "height"
+          ],
+          "properties": {
+            "type": {
+              "const": "button"
+            },
+            "image": {
+              "$ref": "#/$defs/imageRef",
+              "description": "Normal-state image. Optional: a button may be an invisible hit area over a background."
+            },
+            "width": {
+              "$ref": "#/$defs/canvasSize"
+            },
+            "height": {
+              "$ref": "#/$defs/canvasSize"
+            },
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 16,
+              "default": 1
+            },
+            "opacity": {
+              "$ref": "#/$defs/unitInterval",
+              "default": 1
+            },
+            "tint": {
+              "$ref": "#/$defs/rgbColor"
+            },
+            "label": {
+              "$ref": "#/$defs/textStyle"
+            },
+            "states": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "hover": {
+                  "$ref": "#/$defs/buttonState"
+                },
+                "pressed": {
+                  "$ref": "#/$defs/buttonState"
+                },
+                "disabled": {
+                  "$ref": "#/$defs/buttonState"
+                }
+              }
+            },
+            "enabled-if": {
+              "$ref": "#/$defs/expression"
+            },
+            "permission": {
+              "type": "string",
+              "maxLength": 128,
+              "description": "Required to click; the button shows its disabled state otherwise."
+            },
+            "actions": {
+              "$ref": "#/$defs/actions"
+            }
+          },
+          "propertyNames": {
+            "enum": [
+              "id",
+              "type",
+              "anchor",
+              "x",
+              "y",
+              "z",
+              "visible",
+              "visible-if",
+              "locked",
+              "image",
+              "width",
+              "height",
+              "scale",
+              "opacity",
+              "tint",
+              "label",
+              "states",
+              "enabled-if",
+              "permission",
+              "actions"
+            ]
+          }
+        }
+      ]
+    },
+    "slotElement": {
+      "description": "A real inventory slot (SLOT_GRID cursor mode and item pickers). Mapped onto the fallback container; ignored by glyph renderers except for its hit area.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/elementCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "slot"
+          ],
+          "properties": {
+            "type": {
+              "const": "slot"
+            },
+            "slot": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 53
+            },
+            "item": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "material"
+              ],
+              "properties": {
+                "material": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_]*$"
+                },
+                "name": {
+                  "$ref": "#/$defs/text"
+                },
+                "lore": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "maxItems": 16
+                },
+                "item-model": {
+                  "$ref": "#/$defs/resourceLocation"
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 99,
+                  "default": 1
+                }
+              }
+            },
+            "actions": {
+              "$ref": "#/$defs/actions"
+            }
+          },
+          "propertyNames": {
+            "enum": [
+              "id",
+              "type",
+              "anchor",
+              "x",
+              "y",
+              "z",
+              "visible",
+              "visible-if",
+              "locked",
+              "slot",
+              "item",
+              "actions"
+            ]
+          }
+        }
+      ]
+    },
+    "groupElement": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/elementCommon"
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "children"
+          ],
+          "properties": {
+            "type": {
+              "const": "group"
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/element"
+              },
+              "maxItems": 256
+            }
+          },
+          "propertyNames": {
+            "enum": [
+              "id",
+              "type",
+              "anchor",
+              "x",
+              "y",
+              "z",
+              "visible",
+              "visible-if",
+              "locked",
+              "children"
+            ]
+          }
+        }
+      ]
+    },
+    "element": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Discriminator; the matching oneOf branch constrains the rest."
+        }
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/imageElement"
+        },
+        {
+          "$ref": "#/$defs/textElement"
+        },
+        {
+          "$ref": "#/$defs/buttonElement"
+        },
+        {
+          "$ref": "#/$defs/slotElement"
+        },
+        {
+          "$ref": "#/$defs/groupElement"
+        }
+      ]
+    },
+    "background": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "image": {
+          "$ref": "#/$defs/imageRef"
+        },
+        "color": {
+          "$ref": "#/$defs/argbColor",
+          "description": "Flat fill behind everything, drawn with the built-in 1x1 white glyph tinted and scaled."
+        },
+        "opaque": {
+          "type": "boolean",
+          "default": true,
+          "description": "When true the world is hidden behind the screen (also hides recenter jitter)."
+        }
+      }
+    },
+    "screenFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "type",
+        "id",
+        "elements"
+      ],
+      "properties": {
+        "schema": {
+          "$ref": "#/$defs/schemaVersion"
+        },
+        "type": {
+          "const": "screen"
+        },
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "canvas": {
+          "$ref": "#/$defs/canvas"
+        },
+        "carrier": {
+          "description": "Text slot that carries the whole screen. AUTO = BOSSBAR (1x scale, extends downward without limit, 1 px precision). TITLE renders at 4x (4 px vertical steps) and is only useful for coarse full-screen art.",
+          "type": "string",
+          "enum": [
+            "AUTO",
+            "BOSSBAR",
+            "TITLE"
+          ],
+          "default": "AUTO"
+        },
+        "background": {
+          "$ref": "#/$defs/background"
+        },
+        "cursor": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "$ref": "#/$defs/imageRef",
+              "description": "Overrides cursor.yml image for this screen."
+            },
+            "start": {
+              "type": "string",
+              "enum": [
+                "CENTER",
+                "LAST"
+              ],
+              "default": "CENTER"
+            }
+          }
+        },
+        "close-key": {
+          "type": "string",
+          "enum": [
+            "SWAP_HAND",
+            "DROP",
+            "NONE"
+          ],
+          "default": "SWAP_HAND"
+        },
+        "open-sound": {
+          "$ref": "#/$defs/soundRef"
+        },
+        "close-sound": {
+          "$ref": "#/$defs/soundRef"
+        },
+        "permission": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/element"
+          },
+          "maxItems": 512
+        }
+      }
+    },
+    "hudFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "type",
+        "id",
+        "elements"
+      ],
+      "properties": {
+        "schema": {
+          "$ref": "#/$defs/schemaVersion"
+        },
+        "type": {
+          "const": "hud"
+        },
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "carrier": {
+          "description": "Which vanilla text slot carries this layer. AUTO picks BOSSBAR for TOP_* anchors, ACTION_BAR for BOTTOM_*, TITLE/SUBTITLE for CENTER. See docs/YAML_MODEL.md section HUD carriers.",
+          "type": "string",
+          "enum": [
+            "AUTO",
+            "BOSSBAR",
+            "ACTION_BAR",
+            "TITLE",
+            "SUBTITLE"
+          ],
+          "default": "AUTO"
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "default": 100,
+          "description": "Higher wins when several layers (or other plugins) want the same carrier."
+        },
+        "refresh-ticks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1200,
+          "default": 20,
+          "description": "How often placeholders are re-evaluated. Diffing means nothing is sent when nothing changed."
+        },
+        "visible-if": {
+          "$ref": "#/$defs/expression"
+        },
+        "permission": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "canvas": {
+          "$ref": "#/$defs/canvas"
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/element"
+          },
+          "maxItems": 256
+        }
+      }
+    },
+    "imagesFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "images"
+      ],
+      "properties": {
+        "schema": {
+          "$ref": "#/$defs/schemaVersion"
+        },
+        "images": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/identifier"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/imageEntry"
+          }
+        }
+      }
+    },
+    "langFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "strings"
+      ],
+      "properties": {
+        "schema": {
+          "$ref": "#/$defs/schemaVersion"
+        },
+        "strings": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,127}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        }
+      }
+    },
+    "cursorFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "mode",
+        "renderer"
+      ],
+      "properties": {
+        "schema": {
+          "$ref": "#/$defs/schemaVersion"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "AUTO",
+            "RECENTER",
+            "CAMERA_PIN",
+            "SLOT_GRID"
+          ],
+          "default": "AUTO"
+        },
+        "renderer": {
+          "type": "string",
+          "enum": [
+            "AUTO",
+            "GLYPH",
+            "DISPLAY"
+          ],
+          "default": "AUTO"
+        },
+        "image": {
+          "$ref": "#/$defs/imageRef",
+          "description": "Cursor image for the GLYPH renderer; hotspot is the top-left pixel unless hotspot is set."
+        },
+        "hotspot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y"
+          ],
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "y": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            }
+          }
+        },
+        "sensitivity": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100,
+          "default": 4,
+          "description": "Canvas pixels per degree of head rotation at precision 1."
+        },
+        "precision-multiplier": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "default": 0.25,
+          "description": "Sensitivity factor while sneaking."
+        },
+        "invert-y": {
+          "type": "boolean",
+          "default": false
+        },
+        "recenter-degrees": {
+          "description": "RECENTER strategy: send a rotation correction once the camera has drifted this many degrees from centre. Lower = stiller world behind translucent screens, more correction packets.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 90,
+          "default": 5
+        },
+        "clamp-margin": {
+          "description": "Pixels the cursor may leave the estimated viewport by (so an uncalibrated player can still reach a real edge).",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2048,
+          "default": 64
+        },
+        "smoothing": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "filter": {
+              "type": "string",
+              "enum": [
+                "NONE",
+                "ONE_EURO",
+                "SPRING"
+              ],
+              "default": "ONE_EURO"
+            },
+            "extrapolate-ticks": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2,
+              "default": 1
+            },
+            "one-euro": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "min-cutoff": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 100,
+                  "default": 1.0
+                },
+                "beta": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10,
+                  "default": 0.05
+                },
+                "d-cutoff": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 100,
+                  "default": 1.0
+                }
+              }
+            },
+            "spring": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "frequency": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 60,
+                  "default": 12
+                },
+                "damping": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 4,
+                  "default": 1
+                }
+              }
+            }
+          }
+        },
+        "right-click": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "hidden-item": {
+              "description": "Item placed in the held slot during a session so that right-click on air produces a packet (an empty hand sends nothing). Rendered invisible via an empty item model from the generated pack.",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "material": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_]*$",
+                  "default": "PAPER"
+                },
+                "item-model": {
+                  "$ref": "#/$defs/resourceLocation",
+                  "default": "uiforge:cursor_hand"
+                }
+              }
+            }
+          }
+        },
+        "scroll": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "steps-per-notch": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64,
+              "default": 1
+            }
+          }
+        },
+        "keys": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "close": {
+              "type": "string",
+              "enum": [
+                "SWAP_HAND",
+                "DROP",
+                "NONE"
+              ],
+              "default": "SWAP_HAND"
+            },
+            "shortcut": {
+              "type": "string",
+              "enum": [
+                "DROP",
+                "SWAP_HAND",
+                "NONE"
+              ],
+              "default": "DROP",
+              "description": "Editor shortcut modifier (duplicate/delete/undo wheel)."
+            }
+          }
+        },
+        "safety": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "timeout-seconds": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 86400,
+              "default": 600
+            },
+            "backdrop": {
+              "type": "boolean",
+              "default": true,
+              "description": "Opaque full-screen glyph that hides residual camera jitter."
+            },
+            "block-damage": {
+              "type": "boolean",
+              "default": true
+            },
+            "block-item-pickup": {
+              "type": "boolean",
+              "default": true
+            },
+            "block-item-drop": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        },
+        "slot-grid": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6,
+              "default": 6
+            },
+            "title": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      }
+    },
+    "configFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "pack",
+        "web-server"
+      ],
+      "properties": {
+        "schema": {
+          "$ref": "#/$defs/schemaVersion"
+        },
+        "locale": {
+          "type": "string",
+          "pattern": "^[a-z]{2}(_[a-z]{2})?$",
+          "default": "en"
+        },
+        "debug": {
+          "type": "boolean",
+          "default": false
+        },
+        "pack": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "public-url": {
+              "type": "string",
+              "maxLength": 512,
+              "default": "",
+              "description": "URL players download the pack from. Empty derives it from web-server.public-url or bind+port."
+            },
+            "required": {
+              "type": "boolean",
+              "default": false
+            },
+            "prompt": {
+              "$ref": "#/$defs/text"
+            },
+            "rebuild-debounce-ticks": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1200,
+              "default": 20
+            },
+            "max-size-mb": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 250,
+              "default": 100
+            },
+            "max-providers": {
+              "type": "integer",
+              "minimum": 16,
+              "maximum": 20000,
+              "default": 4000
+            },
+            "max-glyph-height": {
+              "type": "integer",
+              "minimum": 8,
+              "maximum": 255,
+              "default": 255,
+              "description": "Bitmap glyphs taller than this are sliced into tiles (the 26.3 font atlas is 256 px)."
+            },
+            "scale-steps": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 16
+              },
+              "minItems": 1,
+              "maxItems": 32,
+              "uniqueItems": true,
+              "default": [
+                0.25,
+                0.5,
+                0.75,
+                1,
+                1.5,
+                2,
+                3,
+                4
+              ]
+            },
+            "merge-fonts": {
+              "type": "boolean",
+              "default": true,
+              "description": "Expose the public pack-merge API to other plugins."
+            }
+          }
+        },
+        "web-server": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "bind": {
+              "type": "string",
+              "default": "127.0.0.1",
+              "maxLength": 64
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 8085
+            },
+            "public-url": {
+              "type": "string",
+              "maxLength": 512,
+              "default": ""
+            },
+            "allow-remote-bind": {
+              "type": "boolean",
+              "default": false
+            },
+            "token-ttl-seconds": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 3600,
+              "default": 300
+            },
+            "session-ttl-minutes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1440,
+              "default": 120
+            },
+            "max-upload-kb": {
+              "type": "integer",
+              "minimum": 16,
+              "maximum": 65536,
+              "default": 2048
+            },
+            "max-request-kb": {
+              "type": "integer",
+              "minimum": 16,
+              "maximum": 65536,
+              "default": 1024
+            },
+            "rate-limit": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "requests-per-minute": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100000,
+                  "default": 300
+                },
+                "uploads-per-minute": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000,
+                  "default": 20
+                }
+              }
+            },
+            "audit-log": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        },
+        "hud": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bossbar-slots": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8,
+              "default": 4
+            },
+            "action-bar": {
+              "type": "boolean",
+              "default": true
+            },
+            "title": {
+              "type": "boolean",
+              "default": true
+            },
+            "conflict": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "strategy": {
+                  "type": "string",
+                  "enum": [
+                    "OVERRIDE",
+                    "YIELD",
+                    "SHARE"
+                  ],
+                  "default": "SHARE",
+                  "description": "OVERRIDE: resend ours when another plugin writes the carrier. YIELD: hide ours while another plugin uses it. SHARE: ours plus theirs side by side when the carrier allows (boss bars), else YIELD."
+                },
+                "yield-ticks": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1200,
+                  "default": 60
+                }
+              }
+            }
+          }
+        },
+        "editor": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "autosave-seconds": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 3600,
+              "default": 30
+            },
+            "backups": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "default": 10
+            },
+            "grid": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64,
+              "default": 8
+            },
+            "snap": {
+              "type": "boolean",
+              "default": true
+            },
+            "lock-timeout-minutes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1440,
+              "default": 30
+            }
+          }
+        },
+        "actions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "allow-run-as-console": {
+              "type": "boolean",
+              "default": false
+            },
+            "command-cooldown-ticks": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1200,
+              "default": 4
+            }
+          }
+        },
+        "calibration": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "prompt-on-first-edge-anchor": {
+              "type": "boolean",
+              "default": true
+            },
+            "default-gui-width": {
+              "type": "integer",
+              "minimum": 320,
+              "maximum": 4096,
+              "default": 427
+            },
+            "default-gui-height": {
+              "type": "integer",
+              "minimum": 180,
+              "maximum": 4096,
+              "default": 240
+            }
+          }
+        }
+      }
+    },
+    "glyphsLockFile": {
+      "description": "Deterministic codepoint allocation. Never edit by hand; delete the file only if you accept that every existing placement string changes.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "next-codepoint",
+        "glyphs",
+        "spaces"
+      ],
+      "properties": {
+        "schema": {
+          "$ref": "#/$defs/schemaVersion"
+        },
+        "next-codepoint": {
+          "type": "integer",
+          "minimum": 57344,
+          "maximum": 1114109
+        },
+        "glyphs": {
+          "description": "Key: <image>@<scale>@<ascent>#<frame>[~<opacity>] -> codepoint.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*@[0-9]+(\\.[0-9]+)?@-?[0-9]+#[0-9]+(~[0-9]+)?$"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 57344,
+            "maximum": 1114109
+          }
+        },
+        "spaces": {
+          "description": "Key: signed advance in GUI px, whole or quarter (0.25, 0.5, 0.75) -> codepoint in the space font.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.(25|5|75))?$"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 57344,
+            "maximum": 1114109
+          }
+        }
+      }
+    },
+    "playerFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema"
+      ],
+      "properties": {
+        "schema": {
+          "$ref": "#/$defs/schemaVersion"
+        },
+        "calibration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "gui-width",
+            "gui-height",
+            "measured-at"
+          ],
+          "properties": {
+            "gui-width": {
+              "type": "integer",
+              "minimum": 320,
+              "maximum": 8192
+            },
+            "gui-height": {
+              "type": "integer",
+              "minimum": 180,
+              "maximum": 8192
+            },
+            "gui-scale": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "confidence": {
+              "$ref": "#/$defs/unitInterval"
+            },
+            "measured-at": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+            }
+          }
+        },
+        "cursor": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "AUTO",
+                "RECENTER",
+                "CAMERA_PIN",
+                "SLOT_GRID"
+              ]
+            },
+            "renderer": {
+              "type": "string",
+              "enum": [
+                "AUTO",
+                "GLYPH",
+                "DISPLAY"
+              ]
+            },
+            "sensitivity": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "session": {
+          "description": "Snapshot of the player's state written BEFORE entering cursor mode and deleted after a clean restore. Presence on join means a crash or kill happened mid-session and the state is restored then.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "entered-at",
+            "gamemode",
+            "world",
+            "x",
+            "y",
+            "z",
+            "yaw",
+            "pitch",
+            "held-slot",
+            "hotbar"
+          ],
+          "properties": {
+            "entered-at": {
+              "type": "string"
+            },
+            "gamemode": {
+              "type": "string",
+              "enum": [
+                "SURVIVAL",
+                "CREATIVE",
+                "ADVENTURE",
+                "SPECTATOR"
+              ]
+            },
+            "world": {
+              "type": "string"
+            },
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            },
+            "yaw": {
+              "type": "number"
+            },
+            "pitch": {
+              "type": "number"
+            },
+            "vehicle": {
+              "type": "string",
+              "description": "UUID of the vehicle the player was riding, if any."
+            },
+            "held-slot": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            },
+            "held-item": {
+              "type": "string",
+              "description": "Base64 of the serialised ItemStack that the hidden cursor item replaced."
+            },
+            "allow-flight": {
+              "type": "boolean"
+            },
+            "flying": {
+              "type": "boolean"
+            },
+            "walk-speed": {
+              "type": "number"
+            },
+            "fly-speed": {
+              "type": "number"
+            },
+            "invulnerable": {
+              "type": "boolean"
+            },
+            "collidable": {
+              "type": "boolean"
+            },
+            "gravity": {
+              "type": "boolean"
+            },
+            "hotbar": {
+              "description": "Base64 of the nine hotbar stacks that the hidden cursor items replaced; empty string for an empty slot.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 9,
+              "maxItems": 9
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "RECENTER",
+                "CAMERA_PIN",
+                "SLOT_GRID"
+              ]
+            },
+            "vehicle-stand": {
+              "type": "string",
+              "description": "UUID of the invisible stand the player was mounted on; removed on restore if it still exists."
+            },
+            "camera-stand": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

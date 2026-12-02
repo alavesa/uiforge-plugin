@@ -1,0 +1,59 @@
+# Cursor engine defaults. Players can override mode/renderer/sensitivity for themselves (players/<uuid>.yml).
+schema: 1
+
+# How the camera is held still while head movement drives the cursor (docs/CURSOR.md after Phase 3):
+#   AUTO        pick per player: RECENTER when server internals resolved, else SLOT_GRID; Geyser players -> SLOT_GRID
+#   RECENTER    freeze the body, read yaw/pitch deltas at the Netty handler, send a rotation correction back
+#   CAMERA_PIN  pin the client camera to a fixed entity and keep reading the player's rotation packets
+#   SLOT_GRID   slot-level cursor inside a real inventory; works everywhere, coarse
+mode: AUTO
+
+# How the cursor is drawn:
+#   GLYPH    font glyph in the HUD, moved with space advances; smoothed and extrapolated between 20 Hz packets
+#   DISPLAY  text display entity in front of the pinned camera; client interpolates between positions
+#   AUTO     result of the Cursor Lab benchmark stored by /uiforge lab, GLYPH until a benchmark has run
+renderer: AUTO
+image: cursor
+hotspot: { x: 0, y: 0 }
+
+sensitivity: 4                 # canvas px per degree of head rotation
+precision-multiplier: 0.25     # while sneaking
+invert-y: false
+recenter-degrees: 5          # RECENTER: correct the camera once it drifted 5 degrees from centre
+clamp-margin: 64             # cursor may overshoot the estimated viewport by this many px (uncalibrated players)
+
+smoothing:
+  filter: ONE_EURO             # NONE | ONE_EURO | SPRING
+  extrapolate-ticks: 1         # predict one tick ahead using the last velocity
+  one-euro:
+    min-cutoff: 1.0
+    beta: 0.05
+    d-cutoff: 1.0
+  spring:
+    frequency: 12
+    damping: 1
+
+# An empty hand produces NO packet on right-click in air, so a hidden item is held during the session.
+right-click:
+  hidden-item:
+    material: PAPER
+    item-model: uiforge:cursor_hand   # empty item model generated into the pack -> nothing is drawn
+
+scroll:
+  enabled: true                # hotbar slot changes = scroll notches, with wrap-around (8 -> 0 and 0 -> 8)
+  steps-per-notch: 1
+
+keys:
+  close: SWAP_HAND             # F closes the screen / leaves edit mode
+  shortcut: DROP               # Q is the editor's shortcut key (duplicate, delete, undo wheel)
+
+safety:
+  timeout-seconds: 600         # cursor mode ends by itself after 10 minutes without input
+  backdrop: true               # opaque glyph behind screens hides residual recenter jitter
+  block-damage: true
+  block-item-pickup: true
+  block-item-drop: true
+
+slot-grid:
+  rows: 6
+  title: "<lang:cursor.slotgrid.title>"

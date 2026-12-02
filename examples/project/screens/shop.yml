@@ -1,0 +1,61 @@
+# A second screen, reached from main_menu's "Shop" button. Shows a colour fill background (no image) and a group
+# of buttons that return to the main menu or close.
+schema: 1
+type: screen
+id: shop
+title: "<lang:shop.title>"
+background:
+  color: "#CC101820"               # flat fill, 80% opaque dark blue-grey, covers the whole viewport
+  opaque: true
+permission: shop.open
+
+elements:
+  - id: heading
+    type: text
+    anchor: TOP_CENTER
+    y: 24
+    text: "<lang:shop.title>"
+    color: "#FFD166"
+    shadow: false
+
+  - id: hint
+    type: text
+    anchor: TOP_CENTER
+    y: 40
+    text: "<lang:shop.hint>"
+    color: "#C8D0E0"
+    shadow: false
+
+  - id: buttons
+    type: group
+    anchor: CENTER
+    y: 10
+    children:
+      - id: back
+        type: button
+        anchor: CENTER
+        y: -12
+        width: 96
+        height: 20
+        image: btn_normal
+        label: { text: "<lang:shop.back>", color: "#101418" }
+        states:
+          hover:   { image: btn_hover }
+          pressed: { image: btn_pressed }
+        actions:
+          click:
+            - { type: open-screen, screen: main_menu }
+      - id: leave
+        type: button
+        anchor: CENTER
+        y: 12
+        width: 96
+        height: 20
+        image: btn_normal
+        label: { text: "<lang:menu.quit>", color: "#101418" }
+        states:
+          hover:   { image: btn_hover }
+          pressed: { image: btn_pressed }
+        actions:
+          click:
+            - { type: close }

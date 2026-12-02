@@ -1,0 +1,10 @@
+.gradle/
+build/
+out/
+*.iml
+.idea/
+.DS_Store
+web-editor/node_modules/
+web-editor/dist/
+plugin/src/main/resources/web/
+run/

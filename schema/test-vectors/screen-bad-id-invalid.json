@@ -1,0 +1,6 @@
+{
+  "name": "ids must be lower-case identifiers",
+  "ref": "#/$defs/screenFile",
+  "valid": false,
+  "document": { "schema": 1, "type": "screen", "id": "Main Menu", "elements": [] }
+}

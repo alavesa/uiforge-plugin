@@ -1,0 +1,13 @@
+{
+  "name": "unknown key on an image element is rejected",
+  "ref": "#/$defs/screenFile",
+  "valid": false,
+  "document": {
+    "schema": 1,
+    "type": "screen",
+    "id": "hello",
+    "elements": [
+      { "id": "bg", "type": "image", "image": "panel", "rotation": 45 }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "cursor file with defaults spelled out",
+  "ref": "#/$defs/cursorFile",
+  "valid": true,
+  "document": {
+    "schema": 1,
+    "mode": "AUTO",
+    "renderer": "AUTO",
+    "image": "cursor",
+    "sensitivity": 4,
+    "smoothing": { "filter": "ONE_EURO", "one-euro": { "min-cutoff": 1.0, "beta": 0.05, "d-cutoff": 1.0 } }
+  }
+}

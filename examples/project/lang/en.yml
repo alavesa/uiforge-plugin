@@ -1,0 +1,17 @@
+# Strings referenced as <lang:key>. Keys: lower-case, dots allowed. Missing keys render as the key itself.
+schema: 1
+strings:
+  pack.prompt: "This server uses UIForge for its menus. Accept the resource pack to see them."
+  menu.title: "Main Menu"
+  menu.subtitle: "Welcome back"
+  menu.play: "Play"
+  menu.shop: "Shop"
+  menu.quit: "Close"
+  menu.bye: "See you soon,"
+  menu.footer: "UIForge example project"
+  hud.coins: "coins"
+  shop.title: "Shop"
+  shop.hint: "Nothing for sale yet"
+  shop.back: "Back"
+  pack.missing: "Accept the resource pack to see this menu."
+  cursor.slotgrid.title: "Menu (slot mode)"

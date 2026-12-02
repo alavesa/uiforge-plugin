@@ -1,0 +1,42 @@
+# A HUD layer. HUDs live inside vanilla text carriers (boss bar name, action bar, title/subtitle) and are
+# repositioned with negative-space glyphs and per-ascent glyph variants. The carrier decides the baseline:
+#   BOSSBAR     top centre, y = 12 + 19*slot (slot = order among our boss bars), text centred, 182 px bar hidden
+#   ACTION_BAR  bottom centre, baseline 68 px above the bottom edge (plus hotbar offset), fades after 60 ticks
+#   TITLE       exact screen centre, scaled 4x; SUBTITLE centre + 5 px, scaled 2x
+# AUTO chooses by the dominant anchor of the elements.
+schema: 1
+type: hud
+id: status
+carrier: BOSSBAR
+priority: 120                    # beats the default 100 if two layers want the same boss-bar slot
+refresh-ticks: 10                # placeholders re-evaluated twice a second; packets only when text changed
+visible-if: "world() != 'lobby'" # hide in the lobby world
+permission: uiforge.use
+
+elements:
+  - id: spinner
+    type: image
+    image: spinner
+    anchor: TOP_CENTER
+    x: -40
+    y: 2
+    animation: { ticks-per-frame: 3 }
+
+  - id: health
+    type: text
+    anchor: TOP_CENTER
+    x: 0
+    y: 4
+    text: "{var:health} / {var:max_health}"   # placeholders are supplied by the plugin's variable providers
+    color: "#FF6B6B"
+    shadow: true
+
+  - id: coins
+    type: text
+    anchor: TOP_CENTER
+    x: 48
+    y: 4
+    text: "{var:coins} <lang:hud.coins>"
+    color: "#FFD166"
+    shadow: true
+    visible-if: "has_permission('economy.use')"
